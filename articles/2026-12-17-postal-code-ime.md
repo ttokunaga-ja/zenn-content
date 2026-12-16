@@ -55,3 +55,5 @@ IMEを通すと `e.key` が `"Process"` になることがあるため、数字�
 ## 実際のフォームでの注意点
 
 `readonly` はスクリーンリーダーに読み取り専用と伝わり、ブラウザによっては貼り付けもできません。atenaMakerではキーボードアイコンから通常入力に戻せるようにしました。タッチ端末では最初から `inputmode="numeric"` を指定した通常の入力欄を使っています。
+
+実際のコードは[atenaMakerのGitHubリポジトリ](https://github.com/ttokunaga-ja/atenaMaker)で確認できます。
