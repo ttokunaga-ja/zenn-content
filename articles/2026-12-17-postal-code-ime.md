@@ -1,29 +1,23 @@
 ---
-title: "Macで日本語入力のまま郵便番号を打ちたくて、readonlyを使ってみた"
+title: "ワンタイムパスワードに学ぶ、数字だけを入力するフォームのUX設計と実装"
 emoji: "⌨️"
 type: "tech"
-topics: ["javascript", "html", "ime", "macos"]
+topics: ["javascript", "html", "ime", "ux"]
 published: false
 ---
 
-Macで氏名を入力して、次に郵便番号を打つ。数字を7桁入れるだけなのに、変換候補が出て、Enterで確定する。番地や建物名を入力するときには、また日本語を使います。
+**日本語入力のまま、数字キーを押すたびに半角数字が1桁ずつ入る。** この動作を、PCの郵便番号欄で `readonly` と `keydown` を使って実装しました。
 
-宛名ラベルを作る **atenaMaker** で、この入力モードの切り替えを省きたくて、PCの郵便番号欄だけに `readonly` を使ってみました。
+きっかけは、Macでワンタイムパスワードを入力したときのことです。日本語入力のままでも変換候補が出ず、Enterで確定する手間もありませんでした。氏名や住所と数字を交互に打つフォームでも、同じように入力できると便利です。
 
-## 「1」を押すと「11」になった
-
-最初は `inputmode="numeric"` を指定し、全角数字を確定後に半角に変換していました。保存する値は整いますが、私のMacでは入力中にIMEの候補が出ます。
-
-そこで、`keydown` で数字キーを拾って半角の `1` を挿入してみました。すると、IMEが確定した `１` も後から入り、半角に変換すると `11` になりました。
-
-同じ数字を続けて入力する郵便番号もあるので、重複した数字を消すわけにはいきません。そこで、**ブラウザによる文字の挿入を `readonly` で止め、数字の挿入をJavaScriptに一本化**しました。
+[atenaMakerのCSV作成ページ](https://atena.takumi-tokunaga.com/csv)の郵便番号欄で、日本語入力のまま `1000001` と打ってみてください。
 
 ## 最小実装
 
-以下をHTMLファイルとして保存すると、数字の入力、選択範囲の置き換え、Backspaceを試せます。
+`readonly` でブラウザによる文字の挿入を止め、数字キーを押したときに `setRangeText()` で選択範囲を置き換えます。
 
 ```html
-<label>郵便番号 <input id="zip" type="text" readonly inputmode="none"></label>
+<label>郵便番号 <input id="zip" readonly></label>
 
 <script>
   const zip = document.querySelector("#zip");
@@ -38,11 +32,10 @@ Macで氏名を入力して、次に郵便番号を打つ。数字を7桁入れ�
     if (e.key === "Backspace") {
       if (start === end) start = Math.max(0, start - 1);
     } else {
-      // IME経由でkeyがProcessになる場合も、物理キーの位置から数字を拾う
-      const match = e.code.match(/^(?:Digit|Numpad)([0-9])$/);
+      const digit = /^(?:Digit|Numpad)([0-9])$/.exec(e.code);
+      if (!digit || zip.value.length - (end - start) >= 7) return;
       if (e.code.startsWith("Numpad") && e.key.length > 1 && e.key !== "Process") return;
-      if (!match || zip.value.length - (end - start) >= 7) return;
-      text = match[1];
+      text = digit[1];
     }
 
     e.preventDefault();
@@ -51,12 +44,12 @@ Macで氏名を入力して、次に郵便番号を打つ。数字を7桁入れ�
 </script>
 ```
 
-`readonly` でもフォーカスや範囲選択はできます。`setRangeText` の最後に `"end"` を指定すると、挿入した数字の直後にカーソルが移ります。7桁入力済みでも、1桁だけ選択して打ち直せます。
+IMEを通すと `e.key` が `"Process"` になることがあるため、数字の判定には物理キーを示す `e.code` を使いました。
 
-## 実際に試す
+:::message
+最初は通常の入力欄で `keydown` 時に数字を挿入していました。すると、IMEの確定分も加わり、`1` を1回押しただけで `11` になることがありました。これが `readonly` を使った理由です。
+:::
 
-[atenaMakerのCSV作成ページ](https://atena.takumi-tokunaga.com/csv)で、Macの入力モードを日本語にしたまま、郵便番号欄に `1000001` と打ってみてください。入力途中に表示されるのは、端末内の住所辞書から検索した最大5件の候補です。
+## 実際のフォームでの注意点
 
-実際のアプリでは貼り付けやUndo・Redoも実装しました。ただし、読み取り専用欄では貼り付けができないブラウザもあり、スクリーンリーダーには読み取り専用と伝わります。そこで、欄内のキーボードアイコンから通常入力に戻せるようにしました。
-
-タッチ端末では画面上の数字キーボードを使いたいので、最初から通常の入力欄にしています。
+`readonly` はスクリーンリーダーに読み取り専用と伝わり、ブラウザによっては貼り付けもできません。atenaMakerではキーボードアイコンから通常入力に戻せるようにしました。タッチ端末では最初から `inputmode="numeric"` を指定した通常の入力欄を使っています。
