@@ -1,5 +1,5 @@
 ---
-title: "封筒の宛名をA4の普通紙に印刷して貼る。ブラウザで完結するatenaMakerを作りました"
+title: "CSVから封筒の宛名・差出人ラベルをPDFで作成し、普通紙に印刷する"
 emoji: "✉️"
 type: "tech"
 topics: ["pdf", "csv", "typescript", "react"]
