@@ -1,5 +1,5 @@
 ---
-title: "CSVから封筒の宛名・差出人ラベルをPDFで作成し、普通紙に印刷する"
+title: "封筒の宛名は印刷して貼るだけ。手書きの手間を省く"
 emoji: "✉️"
 type: "tech"
 topics: ["pdf", "csv", "typescript", "react"]
