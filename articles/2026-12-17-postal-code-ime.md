@@ -3,7 +3,7 @@ title: "ワンタイムパスワードに学ぶ、数字だけを入力するフ
 emoji: "⌨️"
 type: "tech"
 topics: ["javascript", "html", "ime", "ux"]
-published: false
+published: true
 ---
 
 郵便番号を7桁打ち終えたところで「半角数字で入力してください」と弾かれ、わざわざ全角の数字を半角に直したことはありませんか？
