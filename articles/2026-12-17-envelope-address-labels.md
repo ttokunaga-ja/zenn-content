@@ -3,7 +3,7 @@ title: "封筒の宛名は印刷して貼るだけにしてみた"
 emoji: "✉️"
 type: "tech"
 topics: ["pdf", "csv", "typescript", "react"]
-published: false
+published: true
 ---
 
 [atenaMaker](https://atena.takumi-tokunaga.com/)では、住所録から封筒の宛名や差出人をまとめてPDFにできます。プリンターに入れるのは普通紙です。封筒への直接印刷や専用のラベル用紙は必要ありません。
