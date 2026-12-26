@@ -58,25 +58,25 @@ test("invalid publication preserves existing articles and images, and checker re
 
 test("missing image stops before removing existing output", async (t) => {
   const { source, target, run } = await fixture(t);
-  await writeFile(join(source, "articles/a.md"), article("published: true", "![image](/images/missing.png)"));
+  await writeFile(join(source, "articles/a.md"), article("published: false", "![image](/images/missing.png)"));
   const result = run();
   assert.equal(result.status, 1);
   assert.match(result.stderr, /画像がありません/);
   assert.equal(await readFile(join(target, "content/ja/blog/old.md"), "utf8"), "existing article");
 });
 
-test("generation restores published article and image without staging, committing, or pushing", async (t) => {
+test("generation publishes only articles unpublished on Zenn and image without staging, committing, or pushing", async (t) => {
   const { source, target, run } = await fixture(t);
   await mkdir(join(source, "images"));
   await writeFile(join(source, "images/a.png"), "new image");
-  await writeFile(join(source, "articles/a.md"), article("published: true", "![image](/images/a.png)"));
-  await writeFile(join(source, "articles/draft.md"), article("published: false"));
+  await writeFile(join(source, "articles/a.md"), article("published: false", "![image](/images/a.png)"));
+  await writeFile(join(source, "articles/on-zenn.md"), article("published: true"));
   const before = execFileSync("git", ["rev-parse", "HEAD"], { cwd: target, encoding: "utf8" });
   const result = run();
   assert.equal(result.status, 0, result.stderr);
   assert.match(await readFile(join(target, "content/ja/blog/a.md"), "utf8"), /\/images\/blog\/a\/a.png/);
   assert.equal(await readFile(join(target, "public/images/blog/a/a.png"), "utf8"), "new image");
-  await assert.rejects(readFile(join(target, "content/ja/blog/draft.md")), { code: "ENOENT" });
+  await assert.rejects(readFile(join(target, "content/ja/blog/on-zenn.md")), { code: "ENOENT" });
   assert.equal(execFileSync("git", ["rev-parse", "HEAD"], { cwd: target, encoding: "utf8" }), before);
   assert.equal(execFileSync("git", ["diff", "--cached", "--name-only"], { cwd: target, encoding: "utf8" }), "");
 });
@@ -85,11 +85,11 @@ test("explicit checkouts produce the established frontmatter, body, and image by
   const { source, target, run } = await fixture(t);
   await mkdir(join(source, "images"));
   await writeFile(join(source, "images/a.png"), Buffer.from([0, 1, 2, 255]));
-  await writeFile(join(source, "articles/a.md"), article("published: true", "Alpha\n![image](/images/a.png)\nOmega"));
+  await writeFile(join(source, "articles/a.md"), article("published: false", "Alpha\n![image](/images/a.png)\nOmega"));
   const result = run();
   assert.equal(result.status, 0, result.stderr);
   assert.equal(await readFile(join(target, "content/ja/blog/a.md"), "utf8"),
-    '---\ntitle: "Test"\nabstract: "Alpha Omega"\npublishedAt: ""\ncanonicalUrl: "https://zenn.dev/t_tokunaga/articles/a"\ntags:\n  - "test"\n---\nAlpha\n![image](/images/blog/a/a.png)\nOmega\n');
+    '---\ntitle: "Test"\nabstract: "Alpha Omega"\npublishedAt: ""\ntags:\n  - "test"\n---\nAlpha\n![image](/images/blog/a/a.png)\nOmega\n');
   assert.deepEqual(await readFile(join(target, "public/images/blog/a/a.png")), Buffer.from([0, 1, 2, 255]));
 });
 
@@ -98,14 +98,14 @@ test("unsafe article and image paths stop before removing existing output", asyn
   await mkdir(join(source, "images"));
   await writeFile(join(source, "images/real.png"), "image");
   await symlink("real.png", join(source, "images/link.png"));
-  await writeFile(join(source, "articles/a.md"), article("published: true", "![image](/images/link.png)"));
+  await writeFile(join(source, "articles/a.md"), article("published: false", "![image](/images/link.png)"));
   assert.equal(run().status, 1);
   assert.equal(await readFile(join(target, "content/ja/blog/old.md"), "utf8"), "existing article");
-  await writeFile(join(source, "articles/a.md"), article("published: true", "![image](/images/../outside.png)"));
+  await writeFile(join(source, "articles/a.md"), article("published: false", "![image](/images/../outside.png)"));
   assert.equal(run().status, 1);
   assert.equal(await readFile(join(target, "content/ja/blog/old.md"), "utf8"), "existing article");
-  await writeFile(join(source, "articles/a.md"), article("published: false"));
-  await writeFile(join(source, "articles/escape\\name.md"), article("published: true", "![image](/images/real.png)"));
+  await writeFile(join(source, "articles/a.md"), article("published: true"));
+  await writeFile(join(source, "articles/escape\\name.md"), article("published: false", "![image](/images/real.png)"));
   assert.equal(run().status, 1);
   assert.equal(await readFile(join(target, "content/ja/blog/old.md"), "utf8"), "existing article");
 });
@@ -127,7 +127,7 @@ test("article-directory symlinks stop before removing existing output", async (t
   assert.equal(await readFile(join(target, "content/ja/blog/old.md"), "utf8"), "existing article");
 });
 
-test("updates and unpublishing remove stale Japanese output while preserving English state", async (t) => {
+test("updates and publishing on Zenn remove stale Japanese output while preserving English state", async (t) => {
   const { source, target, run } = await fixture(t);
   const commitGenerated = () => {
     for (const path of ["content/ja/blog", "public/images/blog"]) {
@@ -138,19 +138,19 @@ test("updates and unpublishing remove stale Japanese output while preserving Eng
   };
   await mkdir(join(source, "images"));
   await writeFile(join(source, "images/a.png"), "image");
-  await writeFile(join(source, "articles/a.md"), article("published: true", "first ![image](/images/a.png)"));
+  await writeFile(join(source, "articles/a.md"), article("published: false", "first ![image](/images/a.png)"));
   await mkdir(join(target, "content/en/blog"), { recursive: true });
   await mkdir(join(target, "translations"), { recursive: true });
   await writeFile(join(target, "content/en/blog/a.md"), "English sentinel");
   await writeFile(join(target, "translations/blog-en-state.json"), "state sentinel");
   assert.equal(run().status, 0);
   commitGenerated();
-  await writeFile(join(source, "articles/a.md"), article("published: true", "updated body"));
+  await writeFile(join(source, "articles/a.md"), article("published: false", "updated body"));
   assert.equal(run().status, 0);
   assert.match(await readFile(join(target, "content/ja/blog/a.md"), "utf8"), /updated body/);
   await assert.rejects(readFile(join(target, "public/images/blog/a/a.png")), { code: "ENOENT" });
   commitGenerated();
-  await writeFile(join(source, "articles/a.md"), article("published: false", "updated body"));
+  await writeFile(join(source, "articles/a.md"), article("published: true", "updated body"));
   assert.equal(run().status, 0);
   await assert.rejects(readFile(join(target, "content/ja/blog/a.md")), { code: "ENOENT" });
   commitGenerated();
@@ -174,7 +174,7 @@ test("unrelated staged work blocks synchronization", async (t) => {
 
 test("explicit absolute roots are required and retired flags are rejected before mutation", async (t) => {
   const { source, target } = await fixture(t);
-  await writeFile(join(source, "articles/a.md"), article("published: true"));
+  await writeFile(join(source, "articles/a.md"), article("published: false"));
   const roots = [`--source-root=${source}`, `--portfolio-root=${target}`];
   const before = execFileSync("git", ["rev-parse", "HEAD"], { cwd: target, encoding: "utf8" });
   const invalidOptions = [

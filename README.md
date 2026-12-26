@@ -9,7 +9,7 @@ inline math and bold markers that do not satisfy CommonMark boundary rules:
 node scripts/check-zenn-markdown.mjs
 ```
 
-To apply the safe mechanical fixes to published articles, run:
+To apply the safe mechanical fixes to all articles, run:
 
 ```bash
 node scripts/check-zenn-markdown.mjs --fix
@@ -25,14 +25,25 @@ node scripts/install-git-hooks.mjs
 
 The pre-push hook runs read-only Markdown validation and offline tests on `main`.
 It never generates content, commits, or pushes to Portfolio. GitHub Actions mirrors
-published Zenn articles and their referenced images into Portfolio after a source
+articles with `published: false` and their referenced images into Portfolio after a source
 push, so publication does not depend on a local sibling checkout.
 The normal publication workflow is to edit articles or images, validate them, and
 push the source changes to Zenn `main`. Actions generates and publishes the
 Portfolio content; no local Portfolio checkout or synchronization command is
 needed.
 
-Every article must explicitly set `published: true` or `published: false`.
+Every article must explicitly set `published: true` or `published: false`, and it
+appears on exactly one site:
+
+| Value | Zenn | takumi-tokunaga.com |
+| --- | --- | --- |
+| `published: true` | published | not published |
+| `published: false` | not published | published, with its own canonical URL |
+
+`published: false` is therefore a publication setting, not a draft state. Keep
+unfinished articles out of `main`. To move an article from Zenn to the site, change
+`true` to `false` and push.
+
 Invalid frontmatter or missing referenced images stop synchronization before
 existing Portfolio content is removed. The generator also rejects staged changes,
 dirty managed folders, unsafe paths, and symlinks in a supplied Portfolio checkout.

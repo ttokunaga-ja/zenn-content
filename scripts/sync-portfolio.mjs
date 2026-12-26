@@ -23,7 +23,6 @@ const articlesRoot = join(zennRoot, "articles");
 const sourceImagesRoot = join(zennRoot, "images");
 const targetArticlesRoot = join(portfolioRoot, "content", "ja", "blog");
 const targetImagesRoot = join(portfolioRoot, "public", "images", "blog");
-const zennProfile = "t_tokunaga";
 
 function run(command, args, cwd) {
   return execFileSync(command, args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
@@ -69,7 +68,7 @@ function abstractFrom(body) {
     .replace(/[*_`~]/g, "")
     .replace(/\s+/g, " ")
     .trim();
-  return text.slice(0, 180) || "Zennで公開した記事です。";
+  return text.slice(0, 180) || "技術・研究・個人開発に関する記事です。";
 }
 
 function yamlString(value) {
@@ -136,7 +135,6 @@ function isInsideOrSame(parent, child) {
 
 async function syncArticle(fileName, article) {
   const slug = basename(fileName, ".md");
-  if (!article.published) return;
 
   const imagePaths = imagePathsFrom(article.body);
   let body = article.body;
@@ -157,7 +155,6 @@ async function syncArticle(fileName, article) {
     `title: ${yamlString(article.title)}`,
     `abstract: ${yamlString(abstractFrom(body))}`,
     `publishedAt: ${yamlString(publishedAt)}`,
-    `canonicalUrl: ${yamlString(`https://zenn.dev/${zennProfile}/articles/${slug}`)}`,
     "tags:",
     ...article.topics.map((topic) => `  - ${yamlString(topic)}`),
     "---",
@@ -195,7 +192,7 @@ async function main() {
   for (const file of articleFiles) {
     const article = parseZennArticle(await readFile(join(articlesRoot, file), "utf8"), file);
     articles.set(file, article);
-    if (!article.published) continue;
+    if (article.published) continue;
     for (const imagePath of imagePathsFrom(article.body)) {
       const sourceRelative = imagePath.replace(/^\/images\//, "");
       await assertRegularFileInside(sourceImagesRoot, sourceRelative, `${file} が参照する画像`);
@@ -205,11 +202,12 @@ async function main() {
   await rm(targetImagesRoot, { recursive: true, force: true });
   await mkdir(targetArticlesRoot, { recursive: true });
 
-  for (const file of articleFiles) {
-    await syncArticle(file, articles.get(file));
+  for (const [file, article] of articles) {
+    // Zenn and Portfolio never carry the same article.
+    if (!article.published) await syncArticle(file, article);
   }
 
-  console.log("Portfolio: Zenn記事と画像の生成を完了しました。");
+  console.log("Portfolio: 自サイト専用記事と画像の生成を完了しました。");
 }
 
 main().catch((error) => {

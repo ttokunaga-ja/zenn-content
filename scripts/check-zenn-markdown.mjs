@@ -193,7 +193,6 @@ for (const fileName of articleFiles) {
     findings.push({ fileName, line: 1, column: 1, message: error.message, sample: "frontmatter" });
     continue;
   }
-  if (!article.published) continue;
   const normalizedSource = shouldFix ? normalizeArticle(source) : source;
   if (shouldFix && normalizedSource !== source) {
     await writeFile(articlePath, normalizedSource, "utf8");
