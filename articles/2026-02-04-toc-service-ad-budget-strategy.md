@@ -3,7 +3,7 @@ title: "【保存版】ToC Webサービスにおける「広告費」の算出�
 emoji: "📊"
 type: "idea"
 topics: ["marketing", "startup", "management", "growth", "metrics"]
-published: true
+published: false
 ---
 
 ToC向けWebサービスの開発・運営において、エンジニアやPMであっても **「このサービスを成長させるために、どれくらいの予算（広告費）が必要なのか？」** という経営的な問いに直面することがあります。

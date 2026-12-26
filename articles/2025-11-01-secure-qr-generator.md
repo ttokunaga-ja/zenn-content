@@ -3,7 +3,7 @@ title: "機密情報を守る：React + MUI + Cloudflare Pages で作る「完�
 emoji: "🔒"
 type: "tech" # tech: 技術記事 / idea: アイデア
 topics: ["react", "mui", "cloudflare", "typescript", "security"]
-published: true
+published: false
 ---
 
 社内の Wi-Fi 情報や限定公開 URL を共有する際、既存の SaaS 型 QR 生成サービスを利用すると「入力値が第三者の環境に送信される」という構造的なセキュリティリスクが伴います。

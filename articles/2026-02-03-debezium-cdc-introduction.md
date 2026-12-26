@@ -3,7 +3,7 @@ title: "Debeziumで実現するCDC（変更データキャプチャ）入門：�
 emoji: "🚀"
 type: "tech"
 topics: ["debezium", "cdc", "kafka", "database", "distributed-systems"]
-published: true
+published: false
 ---
 
 現代のシステム開発において、「データベースの変更をいかに低遅延で他のシステムへ伝えるか」は非常に重要な課題です。従来の「夜間バッチ」によるデータ同期では、ビジネスのスピードに追いつけなくなっています。

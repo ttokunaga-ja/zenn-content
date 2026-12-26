@@ -3,7 +3,7 @@ title: "Gemini APIで出力を固定化し、綺麗なJSON配列を取得する�
 emoji: "🎲"
 type: "tech"
 topics: ["gemini", "api", "json", "llm", "googlecloud"]
-published: true
+published: false
 ---
 
 LLM（大規模言語モデル）のAPIをシステムに組み込む際、多くの開発者が直面する壁があります。それは **「LLMの出力が毎回変わってしまうこと」** と **「余計な挨拶文が含まれてプログラムでパース（解析）できないこと」** です。

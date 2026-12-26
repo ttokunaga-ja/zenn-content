@@ -3,7 +3,7 @@ title: "インド海外インターンシップ Week 1（到着と導入研修�
 emoji: "✈️"
 type: "idea"
 topics: ["インターン", "海外インターン", "インド", "AI", "学生生活"]
-published: true
+published: false
 ---
 
 インド・ベンガルールにある Sasken Technologies での海外インターンシップがいよいよ始まりました。立命館大学からは 8 人の学生が参加し、私は自動車向けドライバーモニタリングシステム（Driver Monitoring System; DMS）の AI/ML 開発チームに配属されました。このブログでは、月曜日から日曜日までを 1 週間として、4 週にわたるインターンシップの様子を振り返っていきます。
